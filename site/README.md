@@ -22,6 +22,26 @@ pnpm dev
 
 Visit: **http://localhost:5173**
 
+### Preview the job list without Django
+
+To check card layout, search and pagination with varied titles and locations,
+run `node examples/jobs-preview.mjs` from `site/`. This reads 100 US postings
+once from the free daily feed of The [Jobs API](https://thejobsapi.com/).
+No key or database is needed. Search terms stay on your machine.
+
+With the other public settings from `.env.example` in place, start the site
+in a second terminal:
+
+```sh
+PUBLIC_API_BASE_URL=http://127.0.0.1:38461/api/v1 pnpm dev
+```
+
+Open `/jobs?page=2` in a signed-out browser. Try a title or company name.
+This local fixture only serves the list and empty filter options. Salary,
+experience and applicant counts are placeholders. Use Django for details,
+filters, saved jobs and applications. Stop both processes and restart the
+site normally to switch back.
+
 ## 📁 Project Structure
 
 ```
