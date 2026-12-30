@@ -26,7 +26,7 @@
   import CollapsibleFilterSection from '$lib/components/CollapsibleFilterSection.svelte';
   import { toast } from '$lib/stores/toast';
   import { jobsApi } from '$lib/api/jobs';
-  import type { Job, FilterOption as BaseFilterOption, JobFilterOptions } from '$lib/types/jobs';
+  import type { Job, FilterOption as BaseFilterOption } from '$lib/types/jobs';
   import type { PageData } from './$types';
 
   // Extended filter option with UI state
@@ -42,18 +42,11 @@
   let { data }: Props = $props();
 
   // Initialize from server data (reactive to changes)
-  let jobs = $state<Job[]>([]);
+  let jobs = $derived<Job[]>(data.jobs || []);
   const totalJobs = $derived(data.totalJobs || 0);
   const totalPages = $derived(data.totalPages || 0);
-  let currentPage = $state(1);
-  let filterOptions = $state<JobFilterOptions | null>(null);
+  let currentPage = $derived(data.currentPage || 1);
   const error = $derived(data.error);
-
-  // Sync jobs and filterOptions when server data changes
-  $effect(() => {
-    jobs = data.jobs || [];
-    filterOptions = data.filterOptions;
-  });
 
   // Search and filter state - initialized empty, synced via $effect
   let searchTerm = $state('');
@@ -130,8 +123,6 @@
       count: opt.count,
       checked: selectedJobTypes.includes(opt.value)
     })) || [];
-
-    currentPage = data.currentPage || 1;
   });
 
   // Sync filter state with URL params whenever they change
@@ -501,7 +492,7 @@
         pages.push(i);
       }
     } else {
-      const startPage = Math.max(1, currentPage - 2);
+      const startPage = Math.min(Math.max(1, currentPage - 2), totalPages - maxPagesToShow + 1);
       const endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
 
       for (let i = startPage; i <= endPage; i++) {
@@ -869,6 +860,7 @@
                   {#each getPageNumbers() as pageNum}
                     <button
                       onclick={() => goToPage(pageNum)}
+                      aria-current={pageNum === currentPage ? 'page' : undefined}
                       class="w-9 h-9 flex items-center justify-center text-sm font-medium rounded-lg transition-all {pageNum === currentPage ? 'bg-primary-600 text-white' : 'text-muted hover:bg-surface'}"
                     >
                       {pageNum}
